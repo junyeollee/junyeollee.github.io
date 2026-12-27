@@ -1,0 +1,50 @@
+<!doctype html><html lang='ko'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>사진 업로드 분석 · 나는솔로 이름 매칭 테스트</title>
+  <meta name='description' content='사진 한 장으로 내가 솔로나라에 나간다면 어떤 이름일지 10초 만에 확인해보세요. 서버 업로드 없이 브라우저 내에서 분석합니다.'>
+  <meta property='og:type' content='website'>
+  <meta property='og:title' content='내가 솔로나라에 나간다면 내 이름은? · AI 얼굴 매칭 테스트'>
+  <meta property='og:description' content='사진 한 장 올리면 10초 만에 나는솔로 이름 타입 Top 3 분석!'>
+  <meta property='og:url' content='https://teamjunyeol.github.io/scan.html'>
+  <meta property='og:image' content='https://teamjunyeol.github.io/og-image.png'>
+  <meta name='twitter:card' content='summary_large_image'>
+  <script type="module" crossorigin src="./assets/scan-Cj6sUwuM.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/styles-CQEqC4-o.js">
+  <link rel="modulepreload" crossorigin href="./assets/types-CWP0aW2C.js">
+  <link rel="modulepreload" crossorigin href="./assets/faceGate-BsoO0Q48.js">
+  <link rel="stylesheet" crossorigin href="./assets/styles-CI7RCjHi.css">
+</head><body>
+<div class='container'>
+  <section class='hero'>
+    <span class='badge'>Step 1</span>
+    <h1>사진 업로드 분석</h1>
+    <p>재미용 분류입니다. 이미지는 서버로 전송되지 않습니다.</p>
+  </section>
+
+  <section class='card stack'>
+    <label>성별 선택(추천 타입 필터)</label>
+    <div class='row'>
+      <button type='button' class='btn ghost gender-btn' data-gender-btn data-gender='female'>여자</button>
+      <button type='button' class='btn ghost gender-btn' data-gender-btn data-gender='male'>남자</button>
+    </div>
+    <input id='genderValue' type='hidden' value='female' />
+  </section>
+
+  <section class='card stack'>
+    <input id='upload' type='file' accept='image/*' />
+    <div class='quality-row' id='quality-row'>
+      <span class='quality-pill'>정면</span>
+      <span class='quality-pill'>밝은 조명</span>
+      <span class='quality-pill'>단독 얼굴</span>
+    </div>
+    <canvas id='preview' width='320' height='320'></canvas>
+    <p id='status' class='muted'>사진을 업로드해 주세요.</p>
+    <div id='analyze-progress' class='progress-wrap' aria-live='polite'>
+      <div class='progress-bar'><i id='analyze-progress-bar' style='width:0%'></i></div>
+      <small id='analyze-progress-text' class='muted'>준비중</small>
+    </div>
+    <button id='analyze'>분석하기</button>
+    <small class='muted'>TIP: 얼굴이 정면에 크게 보일수록 결과가 안정적입니다.</small>
+  </section>
+
+  <a class='btn ghost' href='/'>돌아가기</a>
+</div>
+</body></html>
