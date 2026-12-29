@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027 연봉 실수령액 및 4대보험 변동 계산기 | 2026 대비 실제 인상액 비교</title>
+  <meta name="description" content="2027년 국민연금 5.00%·장기요양보험 인상(확정)과 고용보험 1.0% 입법예고 시나리오, 2026.2.27 근로소득 간이세액표 별표2를 반영해 작년 대비 실제 월 실수령액 변화를 바로 계산합니다.">
+  <meta property="og:title" content="2027 연봉 실수령액 및 4대보험 변동 계산기">
+  <meta property="og:description" content="작년 대비 연봉이 올랐어도 4대보험 인상을 빼고 실제로 월 얼마 더 받는지 1초 만에 비교하세요.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://junyeollee.github.io/salary-2027/">
+  <style>
+    body { margin: 0; padding: 20px 14px 48px; background: #f2f4f6; }
+  </style>
+  <style>
+#yl-sal2027 {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  max-width: 720px;
+  margin: 0 auto;
+  color: #191f28;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+#yl-sal2027 *, #yl-sal2027 *::before, #yl-sal2027 *::after { box-sizing: border-box; }
+#yl-sal2027 .sal-hero {
+  background: linear-gradient(135deg, #1b64da 0%, #0f4ab8 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 24px 22px;
+  margin-bottom: 18px;
+}
+#yl-sal2027 .sal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#yl-sal2027 .sal-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+}
+#yl-sal2027 .sal-badge-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+#yl-sal2027 .sal-badge-ok {
+  background: #e8f3ff;
+  color: #1b64da;
+}
+#yl-sal2027 .sal-hero h1, #yl-sal2027 .sal-hero h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: #ffffff;
+  border: 0;
+  padding: 0;
+}
+#yl-sal2027 .sal-hero p {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255,255,255,0.92);
+}
+#yl-sal2027 .sal-card {
+  background: #ffffff;
+  border: 1px solid #e5e8eb;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+}
+#yl-sal2027 .sal-sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #191f28;
+  margin: 0 0 12px;
+}
+#yl-sal2027 .sal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#yl-sal2027 .sal-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  #yl-sal2027 .sal-grid, #yl-sal2027 .sal-grid-3 { grid-template-columns: 1fr; }
+  #yl-sal2027 .sal-card { padding: 16px; }
+  #yl-sal2027 .sal-hero h1, #yl-sal2027 .sal-hero h2 { font-size: 19px; }
+}
+#yl-sal2027 .sal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#yl-sal2027 .sal-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4e5968;
+}
+#yl-sal2027 input[type="number"], #yl-sal2027 select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d6db;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #191f28;
+  background: #ffffff;
+}
+#yl-sal2027 input[type="number"]:focus, #yl-sal2027 select:focus {
+  outline: none;
+  border-color: #1b64da;
+  box-shadow: 0 0 0 3px rgba(27,100,218,0.12);
+}
+#yl-sal2027 .sal-hint {
+  font-size: 12px;
+  color: #6b7684;
+}
+#yl-sal2027 .sal-toggle-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+#yl-sal2027 .sal-toggle-box input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  accent-color: #d97706;
+  flex-shrink: 0;
+}
+#yl-sal2027 .sal-toggle-box label {
+  font-size: 13px;
+  color: #78350f;
+  cursor: pointer;
+}
+#yl-sal2027 .sal-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #1b64da;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#yl-sal2027 .sal-btn:hover { background: #1553b8; }
+#yl-sal2027 .sal-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+@media (max-width: 560px) {
+  #yl-sal2027 .sal-kpi-grid { grid-template-columns: 1fr; }
+}
+#yl-sal2027 .sal-kpi {
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  padding: 14px;
+}
+#yl-sal2027 .sal-kpi-main {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+#yl-sal2027 .sal-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4e5968;
+  margin-bottom: 4px;
+}
+#yl-sal2027 .sal-kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #191f28;
+}
+#yl-sal2027 .sal-kpi-sub {
+  font-size: 12px;
+  color: #4e5968;
+  margin-top: 4px;
+}
+#yl-sal2027 .sal-pos { color: #059669; }
+#yl-sal2027 .sal-neg { color: #dc2626; }
+#yl-sal2027 .sal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+#yl-sal2027 .sal-table th, #yl-sal2027 .sal-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #eef1f4;
+  text-align: right;
+}
+#yl-sal2027 .sal-table th:first-child, #yl-sal2027 .sal-table td:first-child {
+  text-align: left;
+}
+#yl-sal2027 .sal-table thead th {
+  background: #f9fafb;
+  color: #4e5968;
+  font-weight: 700;
+  font-size: 12px;
+}
+#yl-sal2027 .sal-table tr.sal-row-total td {
+  font-weight: 800;
+  background: #f8fafc;
+  color: #191f28;
+}
+#yl-sal2027 .sal-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+#yl-sal2027 .sal-tag-fixed { background: #e8f3ff; color: #1b64da; }
+#yl-sal2027 .sal-tag-prov { background: #fef3c7; color: #92400e; }
+#yl-sal2027 .sal-note-box {
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 12.5px;
+  color: #4e5968;
+}
+#yl-sal2027 .sal-note-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+#yl-sal2027 .sal-note-box li { margin-bottom: 4px; }
+#yl-sal2027 .sal-related {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#yl-sal2027 .sal-related a {
+  display: block;
+  padding: 11px 14px;
+  border: 1px solid #e5e8eb;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #191f28;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: #ffffff;
+}
+#yl-sal2027 .sal-related a:hover {
+  border-color: #1b64da;
+  color: #1b64da;
+}
+</style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2027 연봉 실수령액 및 4대보험 변동 계산기",
+    "url": "https://junyeollee.github.io/salary-2027/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ko"
+  }
+  </script>
+</head>
+<body>
+
+<div id="yl-sal2027">
+  <div class="sal-hero">
+    <div class="sal-badges">
+      <span class="sal-badge">2027 확정 요율 반영</span>
+      <span class="sal-badge">2026.2.27 간이세액표 별표2</span>
+      <span class="sal-badge sal-badge-warn">확정·잠정 항목 분리 표기</span>
+    </div>
+    <h2>2027 연봉 실수령액·4대보험 변동 계산기</h2>
+    <p>작년 대비 연봉이 올랐어도 국민연금(4.75%→5.00%)과 장기요양보험 인상을 빼고 실제로 월 얼마 더 받는지 바로 비교합니다.</p>
+  </div>
+
+  <div class="sal-card">
+    <div class="sal-sec-title">1. 연봉 및 공제 조건 입력</div>
+    <div class="sal-grid">
+      <div class="sal-field">
+        <label for="sal-a2026">2026년 연봉 (만원)</label>
+        <input id="sal-a2026" type="number" min="0" max="200000" step="100" value="5000">
+        <span class="sal-hint">예: 3600 입력 시 월 300만원 기준</span>
+      </div>
+      <div class="sal-field">
+        <label for="sal-a2027">2027년 예상 연봉 (만원)</label>
+        <input id="sal-a2027" type="number" min="0" max="200000" step="100" value="5200">
+        <span class="sal-hint">동결 비교는 2026년과 동일하게 입력</span>
+      </div>
+    </div>
+
+    <div class="sal-grid-3" style="margin-top:12px;">
+      <div class="sal-field">
+        <label for="sal-nontax">월 비과세 급여 (만원)</label>
+        <input id="sal-nontax" type="number" min="0" max="500" step="1" value="20">
+        <span class="sal-hint">식대 월 20만원 등 (없으면 0)</span>
+      </div>
+      <div class="sal-field">
+        <label for="sal-fam">공제대상가족 수 (본인 포함)</label>
+        <select id="sal-fam">
+          <option value="1" selected>1명 (본인만)</option>
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4">4명</option>
+          <option value="5">5명</option>
+          <option value="6">6명</option>
+          <option value="7">7명</option>
+          <option value="8">8명</option>
+          <option value="9">9명</option>
+          <option value="10">10명</option>
+          <option value="11">11명</option>
+        </select>
+      </div>
+      <div class="sal-field">
+        <label for="sal-kids">8~20세 자녀 수</label>
+        <select id="sal-kids">
+          <option value="0" selected>0명</option>
+          <option value="1">1명 (-20,830원)</option>
+          <option value="2">2명 (-45,830원)</option>
+          <option value="3">3명 (-79,160원)</option>
+          <option value="4">4명 (-112,490원)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sal-grid" style="margin-top:12px;">
+      <div class="sal-field">
+        <label for="sal-pct">소득세 원천징수 비율</label>
+        <select id="sal-pct">
+          <option value="80">80% (매월 덜 떼고 연말정산 정산)</option>
+          <option value="100" selected>100% (기본 간이세액표)</option>
+          <option value="120">120% (매월 더 떼고 연말정산 환급)</option>
+        </select>
+      </div>
+      <div class="sal-field">
+        <label for="sal-sev">퇴직금 포함 여부</label>
+        <select id="sal-sev">
+          <option value="0" selected>퇴직금 별도 (연봉 ÷ 12)</option>
+          <option value="1">퇴직금 포함 (연봉 ÷ 13)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sal-toggle-box">
+      <input id="sal-emp-prop" type="checkbox">
+      <label for="sal-emp-prop">
+        <strong>[선택 시나리오] 2027 고용보험 인상안(1.0%) 적용 시 비교</strong><br>
+        현행 시행령 기본값은 근로자 0.9%입니다. 1.0%는 입법예고안(공포 미확인)이므로 체크 시에만 별도 시나리오로 반영합니다.
+      </label>
+    </div>
+
+    <button id="sal-calc-btn" type="button" class="sal-btn" data-track="calc_run">2026 vs 2027 실수령액 비교 계산하기</button>
+  </div>
+
+  <div class="sal-card" id="sal-result-card">
+    <div class="sal-sec-title">2. 2026년 대비 2027년 실수령액 변화 요약</div>
+    <div class="sal-kpi-grid">
+      <div class="sal-kpi sal-kpi-main">
+        <div class="sal-kpi-label">2027년 예상 월 실수령액</div>
+        <div class="sal-kpi-val" id="res-net-2027">-</div>
+        <div class="sal-kpi-sub" id="res-net-diff">2026년 대비 -</div>
+      </div>
+      <div class="sal-kpi">
+        <div class="sal-kpi-label">동일 연봉 유지 시 4대보험 변동</div>
+        <div class="sal-kpi-val" id="res-same-diff">-</div>
+        <div class="sal-kpi-sub" id="res-same-sub">연간 -</div>
+      </div>
+    </div>
+
+    <div id="res-raise-summary" class="sal-note-box" style="margin-bottom:14px;"></div>
+
+    <div class="sal-sec-title" style="margin-top:6px;">3. 항목별 월 공제 상세 비교 (단위: 원)</div>
+    <table class="sal-table">
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>2026년</th>
+          <th>2027년 (적용 연봉)</th>
+          <th>증감</th>
+        </tr>
+      </thead>
+      <tbody id="res-tbody"></tbody>
+    </table>
+    <div id="res-cap-note" class="sal-hint" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="sal-card">
+    <div class="sal-sec-title">4. 확정값 vs 잠정·예상값 기준 안내 (2026.12.29 확인)</div>
+    <div class="sal-note-box">
+      <ul>
+        <li><strong>국민연금 <span class="sal-tag sal-tag-fixed">확정</span></strong>: 근로자 요율 4.75% → 5.00% 인상. 기준소득월액 하한 41만원·상한 659만원은 2027년 6월까지 적용되며, <strong>2027년 7월 이후 상·하한은 미확정</strong>입니다.</li>
+        <li><strong>건강보험·장기요양 <span class="sal-tag sal-tag-fixed">확정</span></strong>: 건강보험 근로자 요율은 3.595% 동결, 장기요양보험은 건강보험료 × (0.9994 / 7.19, 약 13.90%)로 인상됩니다.</li>
+        <li><strong>고용보험 <span class="sal-tag sal-tag-prov">현행 0.9% 기본 / 1.0% 잠정</span></strong>: 현행 시행령 기준 0.9%를 기본 적용하며, 1.0% 인상안은 입법예고(공포 미확인) 상태이므로 상단 체크박스로 별도 시나리오만 확인할 수 있습니다. 산재보험은 일반 근로자 본인 공제 0원입니다.</li>
+        <li><strong>근로소득세·지방소득세 <span class="sal-tag sal-tag-prov">현재 공개 표 기준 예상</span></strong>: 2027년 신규 간이세액표가 별도 고시되기 전이므로 최신 <strong>2026.2.27 개정 근로소득 간이세액표 [별표 2]</strong>와 고액 월급 산식, 8~20세 자녀 공제를 적용한 예상치입니다. 지방소득세는 소득세의 10%이며 최종 세액은 연말정산에서 정산됩니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sal-card">
+    <div class="sal-sec-title">5. 함께 보면 좋은 일반 절세·연말정산 정보</div>
+    <div class="sal-related">
+      <a href="https://yeslab.tistory.com/" target="_blank" rel="noopener" data-track="related_info_click">예스랩(YesLab) 생활·절세·자동화 가이드 전체 보기 →</a>
+    </div>
+    <p class="sal-hint" style="margin:8px 0 0;">본 계산기는 일반 정보 제공용이며 특정 금융상품 가입이나 투자를 권유하지 않습니다.</p>
+  </div>
+</div>
+
+<script src="./calc-engine.js"></script>
+<script>
+(function () {
+  var E = window.Salary2027Engine;
+  if (!E) return;
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  }
+  function fmtSigned(n) {
+    var r = Math.round(n);
+    if (r === 0) return '0원';
+    return (r > 0 ? '+' : '') + r.toLocaleString('ko-KR') + '원';
+  }
+  function clsDiff(n, invert) {
+    if (n === 0) return '';
+    var good = invert ? n < 0 : n > 0;
+    return good ? 'sal-pos' : 'sal-neg';
+  }
+
+  function trackEvent(name, detail) {
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(Object.assign({ event: name }, detail || {}));
+    } catch (e) {}
+  }
+
+  function render(isUserAction) {
+    var a2026Man = Math.max(0, Number(document.getElementById('sal-a2026').value) || 0);
+    var a2027Man = Math.max(0, Number(document.getElementById('sal-a2027').value) || 0);
+    var nonTaxMan = Math.max(0, Number(document.getElementById('sal-nontax').value) || 0);
+    var fam = Number(document.getElementById('sal-fam').value) || 1;
+    var kidsEl = document.getElementById('sal-kids');
+    var kids = Number(kidsEl.value) || 0;
+    if (kids > Math.max(0, fam - 1)) {
+      kids = Math.max(0, fam - 1);
+      kidsEl.value = String(kids);
+    }
+    var pct = Number(document.getElementById('sal-pct').value) || 100;
+    var incSev = document.getElementById('sal-sev').value === '1';
+    var usePropEmp = document.getElementById('sal-emp-prop').checked;
+
+    var cmp = E.compare2026vs2027({
+      annual2026: a2026Man * 10000,
+      annual2027: a2027Man * 10000,
+      includeSeverance: incSev,
+      nonTaxableMonthly: nonTaxMan * 10000,
+      familyCount: fam,
+      children8to20: kids,
+      withholdingPct: pct,
+      useProposedEmploymentRate: usePropEmp
+    });
+
+    var b = cmp.base2026;
+    var a = cmp.actual2027;
+    var d = cmp.diff;
+
+    document.getElementById('res-net-2027').textContent = fmt(a.monthlyNet);
+    var netDiffEl = document.getElementById('res-net-diff');
+    netDiffEl.innerHTML =
+      '2026년(' + fmt(b.monthlyNet) + ') 대비 <strong class="' + clsDiff(d.realMonthlyNetDiff, false) + '">' +
+      fmtSigned(d.realMonthlyNetDiff) + '</strong> (연 ' + fmtSigned(d.realAnnualNetDiff) + ')';
+
+    var sameEl = document.getElementById('res-same-diff');
+    sameEl.textContent = fmtSigned(d.sameSalaryMonthlyNetDiff);
+    sameEl.className = 'sal-kpi-val ' + clsDiff(d.sameSalaryMonthlyNetDiff, false);
+    document.getElementById('res-same-sub').textContent =
+      '연 ' + fmtSigned(d.sameSalaryAnnualNetDiff) + ' (국민연금 ' + fmtSigned(d.pensionDiffSameSalary) +
+      ', 장기요양 ' + fmtSigned(d.ltcDiffSameSalary) +
+      (usePropEmp ? ', 고용보험 인상안 ' + fmtSigned(d.employmentDiffSameSalary) : '') + ')';
+
+    var summaryBox = document.getElementById('res-raise-summary');
+    if (d.nominalMonthlyDiff > 0) {
+      summaryBox.innerHTML =
+        '<strong>실제 체감 인상 요약:</strong> 월 세전 급여가 <strong>' + fmtSigned(d.nominalMonthlyDiff) +
+        '</strong> 오르지만, 4대보험 인상과 소득세 구간 변동을 제외하면 실제 월 통장 증가분은 <strong class="' +
+        clsDiff(d.realMonthlyNetDiff, false) + '">' + fmtSigned(d.realMonthlyNetDiff) +
+        '</strong> (명목 인상분의 약 <strong>' + d.retentionRatePct.toFixed(1) + '%</strong>)입니다.' +
+        (!usePropEmp && d.employmentProposedExtraMonthly > 0
+          ? ' 만약 고용보험 1.0% 인상안이 확정 시행되면 월 <strong>' + fmt(d.employmentProposedExtraMonthly) + '</strong>이 추가 공제됩니다.'
+          : '');
+    } else if (d.nominalMonthlyDiff === 0) {
+      summaryBox.innerHTML =
+        '<strong>연봉 동결 기준:</strong> 급여가 작년과 같아도 2027년 4대보험 요율 인상으로 월 실수령액이 <strong class="sal-neg">' +
+        fmtSigned(d.sameSalaryMonthlyNetDiff) + '</strong> (연 ' + fmtSigned(d.sameSalaryAnnualNetDiff) + ') 변동됩니다.' +
+        (!usePropEmp && d.employmentProposedExtraMonthly > 0
+          ? ' (고용보험 1.0% 인상안 적용 시 월 ' + fmt(d.employmentProposedExtraMonthly) + ' 추가 감소)'
+          : '');
+    } else {
+      summaryBox.innerHTML =
+        '<strong>연봉 감소 비교:</strong> 월 세전 급여가 ' + fmtSigned(d.nominalMonthlyDiff) +
+        ' 변동되어 실제 월 실수령액은 <strong class="sal-neg">' + fmtSigned(d.realMonthlyNetDiff) + '</strong> 변동됩니다.';
+    }
+
+    var rows = [
+      ['월 세전 급여', b.monthlyGross, a.monthlyGross, a.monthlyGross - b.monthlyGross, false, ''],
+      ['국민연금', b.deductions.pension, a.deductions.pension, a.deductions.pension - b.deductions.pension, true, '<span class="sal-tag sal-tag-fixed">5.00% 확정</span>'],
+      ['건강보험', b.deductions.health, a.deductions.health, a.deductions.health - b.deductions.health, true, '<span class="sal-tag sal-tag-fixed">3.595% 동결</span>'],
+      ['장기요양보험', b.deductions.longTermCare, a.deductions.longTermCare, a.deductions.longTermCare - b.deductions.longTermCare, true, '<span class="sal-tag sal-tag-fixed">13.90% 확정</span>'],
+      ['고용보험', b.deductions.employment, a.deductions.employment, a.deductions.employment - b.deductions.employment, true, usePropEmp ? '<span class="sal-tag sal-tag-prov">1.0% 인상안</span>' : '<span class="sal-tag sal-tag-fixed">0.9% 현행</span>'],
+      ['산재보험 (근로자)', 0, 0, 0, true, '<span class="sal-tag sal-tag-fixed">본인 0원</span>'],
+      ['근로소득세 (' + pct + '%)', b.deductions.incomeTax, a.deductions.incomeTax, a.deductions.incomeTax - b.deductions.incomeTax, true, '<span class="sal-tag sal-tag-prov">2026 표 예상</span>'],
+      ['지방소득세 (10%)', b.deductions.localIncomeTax, a.deductions.localIncomeTax, a.deductions.localIncomeTax - b.deductions.localIncomeTax, true, '<span class="sal-tag sal-tag-prov">예상</span>'],
+      ['공제 합계', b.deductions.totalDeduction, a.deductions.totalDeduction, a.deductions.totalDeduction - b.deductions.totalDeduction, true, ''],
+      ['예상 월 실수령액', b.monthlyNet, a.monthlyNet, a.monthlyNet - b.monthlyNet, false, '']
+    ];
+
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var isTotal = i >= 8;
+      html += '<tr' + (isTotal ? ' class="sal-row-total"' : '') + '>' +
+        '<td>' + r[0] + (r[5] ? ' ' + r[5] : '') + '</td>' +
+        '<td>' + fmt(r[1]) + '</td>' +
+        '<td>' + fmt(r[2]) + '</td>' +
+        '<td class="' + clsDiff(r[3], r[4]) + '">' + fmtSigned(r[3]) + '</td>' +
+        '</tr>';
+    }
+    document.getElementById('res-tbody').innerHTML = html;
+
+    var notes = [];
+    if (a.flags.pensionCapApplied) {
+      notes.push('※ 국민연금 기준소득월액 상한(659만원, 2027.6까지 적용)이 적용되었습니다.');
+    } else if (a.flags.pensionFloorApplied) {
+      notes.push('※ 국민연금 기준소득월액 하한(41만원, 2027.6까지 적용)이 적용되었습니다.');
+    }
+    if (a.deductions.childCredit > 0) {
+      notes.push('※ 8~20세 자녀 ' + kids + '명 세액공제(' + fmt(a.deductions.childCredit) + ')가 반영되었습니다.');
+    }
+    document.getElementById('res-cap-note').textContent = notes.join(' ');
+
+    if (isUserAction) {
+      trackEvent('calc_run', { annual2026: a2026Man, annual2027: a2027Man, proposedEmp: usePropEmp });
+    }
+  }
+
+  var btn = document.getElementById('sal-calc-btn');
+  if (btn) btn.addEventListener('click', function () { render(true); });
+  ['sal-a2026', 'sal-a2027', 'sal-nontax', 'sal-fam', 'sal-kids', 'sal-pct', 'sal-sev', 'sal-emp-prop'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', function () { render(false); });
+  });
+  document.querySelectorAll('#yl-sal2027 [data-track="related_info_click"]').forEach(function (a) {
+    a.addEventListener('click', function () { trackEvent('related_info_click', { href: a.href }); });
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
