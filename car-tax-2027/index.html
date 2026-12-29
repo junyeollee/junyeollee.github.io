@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027년 자동차세 연납 할인 계산기 | 배기량·차령 기산연월·1·3·6·9월 공제</title>
+  <meta name="description" content="2027년 자동차세 연납 법정 공제율 5%(1월 실효 약 4.575%) 기준으로 비영업용 승용차·하이브리드·전기차의 차령 기산연월별 상·하반기 세액과 연납 절감액을 바로 계산합니다.">
+  <link rel="canonical" href="https://junyeollee.github.io/car-tax-2027/">
+  <meta property="og:title" content="2027년 자동차세 연납 할인 계산기">
+  <meta property="og:description" content="배기량과 차령 기산연월만으로 2027년 1·3·6·9월 자동차세 연납 절감액을 정확하게 확인하세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://junyeollee.github.io/car-tax-2027/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2027년 자동차세 연납 할인 계산기",
+    "url": "https://junyeollee.github.io/car-tax-2027/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ko",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "KRW"
+    }
+  }
+  </script>
+  <style>
+    body { margin: 0; padding: 20px 14px 48px; background: #f2f4f6; }
+  </style>
+  <style>
+#yl-cartax2027 {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  max-width: 740px;
+  margin: 0 auto;
+  color: #191f28;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+#yl-cartax2027 *, #yl-cartax2027 *::before, #yl-cartax2027 *::after { box-sizing: border-box; }
+#yl-cartax2027 .ct-hero {
+  background: linear-gradient(135deg, #0d4a4f 0%, #0f766e 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 24px 22px;
+  margin-bottom: 16px;
+}
+#yl-cartax2027 .ct-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#yl-cartax2027 .ct-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+}
+#yl-cartax2027 .ct-badge-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+#yl-cartax2027 .ct-hero h1, #yl-cartax2027 .ct-hero h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: #ffffff;
+  border: 0;
+  padding: 0;
+}
+#yl-cartax2027 .ct-hero p {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255,255,255,0.92);
+}
+#yl-cartax2027 .ct-card {
+  background: #ffffff;
+  border: 1px solid #e5e8eb;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+}
+#yl-cartax2027 .ct-sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #191f28;
+  margin: 0 0 12px;
+}
+#yl-cartax2027 .ct-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#yl-cartax2027 .ct-period-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 560px) {
+  #yl-cartax2027 .ct-grid { grid-template-columns: 1fr; }
+  #yl-cartax2027 .ct-period-tabs { grid-template-columns: repeat(2, 1fr); }
+  #yl-cartax2027 .ct-card { padding: 16px; }
+  #yl-cartax2027 .ct-hero h1, #yl-cartax2027 .ct-hero h2 { font-size: 19px; }
+}
+#yl-cartax2027 .ct-period-btn {
+  border: 1.5px solid #d1d6db;
+  background: #f9fafb;
+  color: #4e5968;
+  border-radius: 10px;
+  padding: 9px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+#yl-cartax2027 .ct-period-btn small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7684;
+  margin-top: 2px;
+}
+#yl-cartax2027 .ct-period-btn[aria-pressed="true"] {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+#yl-cartax2027 .ct-period-btn[aria-pressed="true"] small {
+  color: #0f766e;
+}
+#yl-cartax2027 .ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#yl-cartax2027 .ct-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4e5968;
+}
+#yl-cartax2027 input[type="number"], #yl-cartax2027 select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d6db;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #191f28;
+  background: #ffffff;
+}
+#yl-cartax2027 input[type="number"]:focus, #yl-cartax2027 select:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15,118,110,0.14);
+}
+#yl-cartax2027 .ct-hint {
+  font-size: 12px;
+  color: #6b7684;
+}
+#yl-cartax2027 .ct-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+#yl-cartax2027 .ct-preset {
+  border: 1px solid #d1d6db;
+  background: #f9fafb;
+  color: #333d4b;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#yl-cartax2027 .ct-preset:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+#yl-cartax2027 .ct-btn-primary {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #0f766e;
+  color: #ffffff;
+  cursor: pointer;
+  margin-top: 4px;
+}
+#yl-cartax2027 .ct-btn-primary:hover { background: #115e59; }
+#yl-cartax2027 .ct-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 560px) {
+  #yl-cartax2027 .ct-kpi-grid { grid-template-columns: 1fr; }
+}
+#yl-cartax2027 .ct-kpi-box {
+  background: #f0fdfa;
+  border: 1.5px solid #99f6e4;
+  border-radius: 14px;
+  padding: 16px;
+}
+#yl-cartax2027 .ct-kpi-box.is-savings {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+#yl-cartax2027 .ct-kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4e5968;
+}
+#yl-cartax2027 .ct-kpi-val {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f766e;
+  margin: 4px 0 4px;
+  letter-spacing: -0.5px;
+}
+#yl-cartax2027 .ct-kpi-box.is-savings .ct-kpi-val {
+  color: #1d4ed8;
+}
+#yl-cartax2027 .ct-kpi-sub {
+  font-size: 12px;
+  color: #333d4b;
+}
+#yl-cartax2027 .ct-alert-warn {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+#yl-cartax2027 .ct-alert-unsupported {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+}
+#yl-cartax2027 table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+#yl-cartax2027 th, #yl-cartax2027 td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #eceff3;
+  text-align: left;
+}
+#yl-cartax2027 td.num, #yl-cartax2027 th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#yl-cartax2027 tr.ct-row-total td {
+  font-weight: 800;
+  color: #191f28;
+  border-top: 2px solid #d1d6db;
+  background: #f9fafb;
+}
+#yl-cartax2027 tr.ct-row-active td {
+  background: #f0fdfa;
+  font-weight: 700;
+}
+#yl-cartax2027 .ct-unmodeled {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  font-size: 12.5px;
+  color: #4e5968;
+}
+#yl-cartax2027 .ct-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+#yl-cartax2027 .ct-cta-btn {
+  display: inline-block;
+  text-decoration: none;
+  background: #191f28;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 16px;
+  border-radius: 10px;
+}
+#yl-cartax2027 .ct-cta-btn:hover { background: #333d4b; }
+#yl-cartax2027 .ct-cta-btn.secondary {
+  background: #f2f4f6;
+  color: #191f28;
+  border: 1px solid #d1d6db;
+}
+#yl-cartax2027 .ct-cta-btn.secondary:hover { background: #e5e8eb; }
+#yl-cartax2027 .ct-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#yl-cartax2027 .ct-links li {
+  padding: 7px 0;
+  border-bottom: 1px dashed #e5e8eb;
+  font-size: 13.5px;
+}
+#yl-cartax2027 .ct-links li:last-child { border-bottom: 0; }
+#yl-cartax2027 .ct-links a {
+  color: #0f766e;
+  font-weight: 600;
+  text-decoration: none;
+}
+#yl-cartax2027 .ct-links a:hover { text-decoration: underline; }
+#yl-cartax2027 .ct-hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div id="yl-cartax2027">
+  <div class="ct-hero">
+    <div class="ct-badges">
+      <span class="ct-badge">2027년 법정 연납 공제율 5%</span>
+      <span class="ct-badge">1월 실효 약 4.575% (334/365×5%)</span>
+      <span class="ct-badge ct-badge-warn">1.31 일요일 · 지자체 마감일 확인 필요</span>
+    </div>
+    <h2>2027년 자동차세 연납 할인 계산기</h2>
+    <p>비영업용 승용차(내연기관·하이브리드·전기차)의 차령 기산연월과 배기량으로 2027년 상·하반기 차령 경감과 1·3·6·9월 연납 절감액을 바로 계산합니다.</p>
+  </div>
+
+  <div class="ct-card">
+    <div class="ct-sec-title">1. 차량 정보 및 연납 시기 입력</div>
+
+    <div class="ct-field">
+      <label for="ct-vehicle-type">차종 선택</label>
+      <select id="ct-vehicle-type">
+        <option value="ice" selected>비영업용 승용차 (내연기관)</option>
+        <option value="hybrid">비영업용 하이브리드 (HEV·PHEV · 배기량 기준)</option>
+        <option value="ev">비영업용 전기차 (EV · 정액 10만원 + 교육세 3만원)</option>
+        <option value="unsupported">화물차·승합차·영업용·이륜차 등 (별도 세율 · 미지원)</option>
+      </select>
+    </div>
+
+    <div id="ct-disp-wrap" class="ct-field">
+      <label for="ct-cc">배기량 (cc)</label>
+      <input type="number" id="ct-cc" min="1" max="10000" step="1" value="2000" inputmode="numeric">
+      <div class="ct-presets">
+        <button type="button" class="ct-preset" data-cc="998">경차 998cc</button>
+        <button type="button" class="ct-preset" data-cc="1598">준중형 1,598cc</button>
+        <button type="button" class="ct-preset" data-cc="1998">중형 1,998cc</button>
+        <button type="button" class="ct-preset" data-cc="2000">2,000cc</button>
+        <button type="button" class="ct-preset" data-cc="2497">준대형 2,497cc</button>
+      </div>
+      <span class="ct-hint">비영업용 승용차 세율: 1,000cc 이하 80원/cc · 1,600cc 이하 140원/cc · 1,600cc 초과 200원/cc (전체 배기량에 단일 적용)</span>
+    </div>
+
+    <div id="ct-age-wrap" class="ct-grid">
+      <div class="ct-field">
+        <label for="ct-reg-year">차령 기산연도 (최초등록연도)</label>
+        <select id="ct-reg-year"></select>
+      </div>
+      <div class="ct-field">
+        <label for="ct-reg-month">차령 기산월 (최초등록월)</label>
+        <select id="ct-reg-month">
+          <option value="1" selected>1월 (상반기)</option>
+          <option value="2">2월 (상반기)</option>
+          <option value="3">3월 (상반기)</option>
+          <option value="4">4월 (상반기)</option>
+          <option value="5">5월 (상반기)</option>
+          <option value="6">6월 (상반기)</option>
+          <option value="7">7월 (하반기)</option>
+          <option value="8">8월 (하반기)</option>
+          <option value="9">9월 (하반기)</option>
+          <option value="10">10월 (하반기)</option>
+          <option value="11">11월 (하반기)</option>
+          <option value="12">12월 (하반기)</option>
+        </select>
+      </div>
+    </div>
+    <p id="ct-age-hint" class="ct-hint" style="margin:-4px 0 12px;">하반기(7~12월) 기산 차량은 2027년 상반기와 하반기 차령이 다르게 적용되므로 반드시 기산연월을 함께 선택하세요. (3년차부터 연 5%씩, 12년차 이상 최대 50% 경감)</p>
+
+    <div class="ct-sec-title" style="margin-top:4px;">연납 신청 시기</div>
+    <div class="ct-period-tabs" role="group" aria-label="연납 시기 선택">
+      <button type="button" class="ct-period-btn" data-month="1" aria-pressed="true">1월 연납<small>약 4.575%</small></button>
+      <button type="button" class="ct-period-btn" data-month="3" aria-pressed="false">3월 연납<small>약 3.767%</small></button>
+      <button type="button" class="ct-period-btn" data-month="6" aria-pressed="false">6월 연납<small>하반기 5%</small></button>
+      <button type="button" class="ct-period-btn" data-month="9" aria-pressed="false">9월 연납<small>하반기 2.5%</small></button>
+    </div>
+
+    <button type="button" class="ct-btn-primary" id="ct-calc-btn">2027년 자동차세 연납 할인 계산하기</button>
+  </div>
+
+  <div class="ct-card" aria-live="polite">
+    <div class="ct-sec-title">2. 2027년 예상 자동차세 및 연납 절감 결과</div>
+
+    <div id="ct-unsupported-box" class="ct-alert-unsupported ct-hidden"></div>
+
+    <div id="ct-result-body">
+      <div id="ct-deadline-warn" class="ct-alert-warn">
+        <strong>1월 연납 기한 안내:</strong> 2027년 1월 31일은 일요일입니다. 법정 신고기간은 1월 16일~31일이나 실제 최종 신고·납부 마감일은 관할 지자체 및 위택스 공식 공지를 확인하세요.
+      </div>
+
+      <div class="ct-kpi-grid">
+        <div class="ct-kpi-box">
+          <div class="ct-kpi-label" id="ct-kpi-pay-label">1월 연납 예상 납부액</div>
+          <div class="ct-kpi-val" id="ct-kpi-pay-val">496,208원</div>
+          <div class="ct-kpi-sub" id="ct-kpi-pay-sub">연세액 520,000원 기준 (교육세 포함)</div>
+        </div>
+        <div class="ct-kpi-box is-savings">
+          <div class="ct-kpi-label" id="ct-kpi-save-label">예상 연납 절감액 (절사 전)</div>
+          <div class="ct-kpi-val" id="ct-kpi-save-val">23,792원</div>
+          <div class="ct-kpi-sub" id="ct-kpi-save-sub">실효 공제율 약 4.575% (334/365×5%)</div>
+        </div>
+      </div>
+
+      <div class="ct-sec-title">상·하반기 차령 및 연세액 산출 내역</div>
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>차령 · 경감률</th>
+            <th class="num">본세 + 교육세(30%)</th>
+          </tr>
+        </thead>
+        <tbody id="ct-half-tbody"></tbody>
+      </table>
+
+      <div class="ct-sec-title">시기별(1·3·6·9월) 연납 할인 비교</div>
+      <table>
+        <thead>
+          <tr>
+            <th>연납 시기</th>
+            <th>공제 기준</th>
+            <th class="num">예상 절감액</th>
+            <th class="num">연납 납부액</th>
+          </tr>
+        </thead>
+        <tbody id="ct-period-tbody"></tbody>
+      </table>
+
+      <div class="ct-unmodeled">
+        <strong>고지 및 오차 안내:</strong> 본 결과는 2027년 지방세법(§122·§127·§128·§151) 기준 참고용 계산값(원 단위 반올림, 절사 전)입니다. 실제 고지서 금액은 <strong>10원 미만 절사, 지방자치단체 조례, 장애인·국가유공자·다자녀 등 감면, 연중 신규·이전·말소 일할 계산</strong>에 따라 차이가 발생할 수 있습니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="ct-card">
+    <div class="ct-sec-title">3. 공식 납부 바로가기 및 관련 계산기</div>
+    <p class="ct-hint" style="margin:0 0 8px;">자동차세 연납 신청 및 납부는 관할 지자체 공식 포털인 위택스(전국) 또는 이택스(서울)에서 수수료 없이 직접 진행할 수 있습니다. 카드 납부 시 무이자 할부 및 전월 실적 인정 여부는 카드사·월별 공지 조건에 따라 다르므로 결제 전 해당 카드사 공식 안내를 확인하세요.</p>
+    <div class="ct-cta-row">
+      <a class="ct-cta-btn" href="https://www.wetax.go.kr" target="_blank" rel="noopener noreferrer" data-track="wetax_cta_click">위택스(Wetax) 공식 연납 바로가기</a>
+      <a class="ct-cta-btn secondary" href="https://etax.seoul.go.kr" target="_blank" rel="noopener noreferrer" data-track="etax_cta_click">서울시 이택스(ETAX) 바로가기</a>
+    </div>
+    <ul class="ct-links">
+      <li><a href="https://junyeollee.github.io/salary-2027/" target="_blank" rel="noopener" data-track="related_tool_click">2027년 연봉 실수령액 및 4대보험 계산기 →</a></li>
+      <li><a href="https://yeslab.tistory.com/" target="_blank" rel="noopener" data-track="related_tool_click">예스랩(YesLab) 2027년 절세·생활 가이드 전체 보기 →</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="./calc-engine.js"></script>
+<script>
+(function () {
+  var E = window.CarTax2027Engine;
+  if (!E) return;
+
+  var state = { prepayMonth: 1 };
+
+  var yearSelect = document.getElementById('ct-reg-year');
+  for (var y = 2027; y >= 2000; y--) {
+    var opt = document.createElement('option');
+    opt.value = String(y);
+    opt.textContent = y + '년' + (y === 2027 ? ' (신차)' : '');
+    if (y === 2027) opt.selected = true;
+    yearSelect.appendChild(opt);
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  }
+
+  function trackEvent(name, extra) {
+    try {
+      var payload = Object.assign({
+        event: name,
+        vehicle_type: document.getElementById('ct-vehicle-type').value,
+        prepay_month: state.prepayMonth
+      }, extra || {});
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(payload);
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, payload);
+      }
+    } catch (e) {}
+  }
+
+  function updateVisibility() {
+    var vtype = document.getElementById('ct-vehicle-type').value;
+    var showDisp = vtype === 'ice' || vtype === 'hybrid';
+    var showAge = vtype !== 'unsupported';
+    document.getElementById('ct-disp-wrap').classList.toggle('ct-hidden', !showDisp);
+    document.getElementById('ct-age-wrap').classList.toggle('ct-hidden', !showAge);
+    document.getElementById('ct-age-hint').classList.toggle('ct-hidden', !showAge);
+  }
+
+  function setPrepayMonth(m) {
+    state.prepayMonth = Number(m) || 1;
+    document.querySelectorAll('#yl-cartax2027 .ct-period-btn').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-month')) === state.prepayMonth ? 'true' : 'false');
+    });
+    render(false);
+  }
+
+  function render(isUserAction) {
+    updateVisibility();
+    var vtype = document.getElementById('ct-vehicle-type').value;
+    var cc = Number(document.getElementById('ct-cc').value) || 0;
+    var regYear = Number(document.getElementById('ct-reg-year').value) || 2027;
+    var regMonth = Number(document.getElementById('ct-reg-month').value) || 1;
+
+    var unsupBox = document.getElementById('ct-unsupported-box');
+    var resultBody = document.getElementById('ct-result-body');
+
+    if ((vtype === 'ice' || vtype === 'hybrid') && cc <= 0) {
+      unsupBox.classList.remove('ct-hidden');
+      unsupBox.textContent = '배기량(cc)은 1 이상의 정수로 입력해 주세요.';
+      resultBody.classList.add('ct-hidden');
+      return;
+    }
+
+    var res = E.calculateCarTax2027({
+      vehicleType: vtype,
+      displacementCc: cc,
+      regYear: regYear,
+      regMonth: regMonth,
+      prepayMonth: state.prepayMonth
+    });
+
+    if (!res.supported) {
+      unsupBox.classList.remove('ct-hidden');
+      unsupBox.innerHTML = '<strong>미지원 차종 안내:</strong> ' + res.reason;
+      resultBody.classList.add('ct-hidden');
+      if (isUserAction) trackEvent('car_tax_calc_run', { supported: false });
+      return;
+    }
+
+    unsupBox.classList.add('ct-hidden');
+    resultBody.classList.remove('ct-hidden');
+
+    var sp = res.selectedPeriod;
+    document.getElementById('ct-deadline-warn').classList.toggle('ct-hidden', sp.month !== 1);
+    document.getElementById('ct-kpi-pay-label').textContent = sp.label + ' 예상 납부액';
+    document.getElementById('ct-kpi-pay-val').textContent = fmt(sp.payableNowRounded);
+    document.getElementById('ct-kpi-pay-sub').textContent =
+      sp.month <= 3
+        ? '연세액 ' + fmt(res.annual.totalTaxRounded) + ' 기준 (교육세 포함 · 10원 절사 시 약 ' + fmt(sp.payableNowTrunc10) + ')'
+        : '제2기분 ' + fmt(res.h2.totalTax) + ' 기준 (연간 총부담 약 ' + fmt(sp.annualNetTotalRounded) + ')';
+
+    document.getElementById('ct-kpi-save-label').textContent = sp.label + ' 예상 절감액 (절사 전)';
+    document.getElementById('ct-kpi-save-val').textContent = fmt(sp.discountRounded);
+    document.getElementById('ct-kpi-save-sub').textContent =
+      sp.targetScope + ' · 실효 ' + sp.effectiveRatePct + '%';
+
+    var h1AgeText = res.mode === 'ev_flat' ? '정액 (차령 미적용)' : res.h1.age + '년차 (경감 ' + Math.round(res.h1.discountRate * 100) + '%)';
+    var h2AgeText = res.mode === 'ev_flat' ? '정액 (차령 미적용)' : res.h2.age + '년차 (경감 ' + Math.round(res.h2.discountRate * 100) + '%)';
+
+    var halfRows = [
+      ['2027년 제1기분 (상반기 1~6월)', h1AgeText, fmt(res.h1.totalTax)],
+      ['2027년 제2기분 (하반기 7~12월)', h2AgeText, fmt(res.h2.totalTax)],
+      ['2027년 정상 연세액 합계 (본세 ' + fmt(res.annual.baseTax) + ' + 교육세 ' + fmt(res.annual.eduTax) + ')', res.mode === 'ev_flat' ? '전기차 정액' : res.displacementCc.toLocaleString('ko-KR') + 'cc × ' + res.ccRate + '원', fmt(res.annual.totalTaxRounded)]
+    ];
+
+    var halfHtml = '';
+    for (var i = 0; i < halfRows.length; i++) {
+      var isTotal = i === halfRows.length - 1;
+      halfHtml += '<tr' + (isTotal ? ' class="ct-row-total"' : '') + '><td>' + halfRows[i][0] + '</td><td>' + halfRows[i][1] + '</td><td class="num">' + halfRows[i][2] + '</td></tr>';
+    }
+    document.getElementById('ct-half-tbody').innerHTML = halfHtml;
+
+    var periodHtml = '';
+    res.periods.forEach(function (p) {
+      var active = p.month === state.prepayMonth ? ' class="ct-row-active"' : '';
+      periodHtml +=
+        '<tr' + active + '>' +
+        '<td>' + p.label + '</td>' +
+        '<td>' + p.targetScope + ' (' + p.effectiveRatePct + '%)</td>' +
+        '<td class="num">-' + fmt(p.discountRounded) + '</td>' +
+        '<td class="num">' + fmt(p.payableNowRounded) + '</td>' +
+        '</tr>';
+    });
+    document.getElementById('ct-period-tbody').innerHTML = periodHtml;
+
+    if (isUserAction) {
+      trackEvent('car_tax_calc_run', { supported: true });
+    }
+  }
+
+  document.querySelectorAll('#yl-cartax2027 .ct-period-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setPrepayMonth(btn.getAttribute('data-month'));
+    });
+  });
+
+  document.querySelectorAll('#yl-cartax2027 .ct-preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.getElementById('ct-cc').value = btn.getAttribute('data-cc');
+      render(false);
+    });
+  });
+
+  ['ct-vehicle-type', 'ct-cc', 'ct-reg-year', 'ct-reg-month'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', function () { render(false); });
+      el.addEventListener('change', function () { render(false); });
+    }
+  });
+
+  document.getElementById('ct-calc-btn').addEventListener('click', function () {
+    render(true);
+  });
+
+  document.querySelectorAll('#yl-cartax2027 [data-track]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      trackEvent(a.getAttribute('data-track'));
+    });
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
