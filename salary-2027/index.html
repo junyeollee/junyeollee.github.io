@@ -442,8 +442,12 @@
 
   function trackEvent(name, detail) {
     try {
+      var payload = detail || {};
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push(Object.assign({ event: name }, detail || {}));
+      window.dataLayer.push(Object.assign({ event: name }, payload));
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, payload);
+      }
     } catch (e) {}
   }
 
@@ -552,7 +556,7 @@
     document.getElementById('res-cap-note').textContent = notes.join(' ');
 
     if (isUserAction) {
-      trackEvent('calc_run', { annual2026: a2026Man, annual2027: a2027Man, proposedEmp: usePropEmp });
+      trackEvent('calc_run');
     }
   }
 
