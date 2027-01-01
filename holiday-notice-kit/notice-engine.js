@@ -73,13 +73,38 @@
     },
   };
 
+  const DESIGN_STYLES = {
+    cafe: {
+      key: 'cafe',
+      label: '카페 · 감성',
+      description: '미색 종이·명조 제목·가운데 정렬',
+      accentColor: '#9D4835',
+      bgTone: '#F4EFE5',
+    },
+    shop: {
+      key: 'shop',
+      label: '편집숍 · 모던',
+      description: '딥네이비·골드·좌우 편집형',
+      accentColor: '#F2C488',
+      bgTone: '#182C39',
+    },
+    shipping: {
+      key: 'shipping',
+      label: '배송 · 안내형',
+      description: '테라코타·일정 강조 블록',
+      accentColor: '#B44224',
+      bgTone: '#F8F3E8',
+    },
+  };
+
   const BUSINESS_PRESETS = {
     store: {
       key: 'store',
       label: '스마트스토어 · 택배',
       mode: 'shipping',
-      accentColor: '#1E3A8A',
-      bgTone: '#F8FAFC',
+      designStyle: 'shipping',
+      accentColor: '#B44224',
+      bgTone: '#F8F3E8',
       defaultNote:
         '연휴 기간 중 접수된 주문과 문의는 영업 재개일부터 결제 순서대로 순차 발송 및 답변드립니다.',
       resumeLabel: '순차 발송 재개',
@@ -90,8 +115,9 @@
       key: 'cafe',
       label: '카페 · 음식점 · 매장',
       mode: 'store',
-      accentColor: '#7C2D12',
-      bgTone: '#FFFBEB',
+      designStyle: 'cafe',
+      accentColor: '#9D4835',
+      bgTone: '#F4EFE5',
       defaultNote:
         '방문에 참고 부탁드리며, 연휴 이후 더욱 신선하고 정성스러운 메뉴로 찾아뵙겠습니다.',
       resumeLabel: '정상 영업 재개',
@@ -102,6 +128,7 @@
       key: 'clinic',
       label: '병원 · 의원 · 약국',
       mode: 'store',
+      designStyle: 'shipping',
       accentColor: '#0F766E',
       bgTone: '#F0FDFA',
       defaultNote:
@@ -114,8 +141,9 @@
       key: 'academy',
       label: '학원 · 교습소 · 공방',
       mode: 'store',
-      accentColor: '#4338CA',
-      bgTone: '#EEF2FF',
+      designStyle: 'shop',
+      accentColor: '#F2C488',
+      bgTone: '#182C39',
       defaultNote:
         '휴원 기간 중 상담 문의는 카카오톡 채널에 남겨주시면 개원일 오전에 순차 안내드리겠습니다.',
       resumeLabel: '정상 수업 재개',
@@ -176,11 +204,39 @@
     return `${formatKoreanDate(startYmd, crossYear)} ~ ${formatKoreanDate(endYmd, crossYear)}`;
   }
 
+  function parseHexColor(hex) {
+    if (typeof hex !== 'string') return null;
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex.trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };
+  }
+
+  function relativeLuminance(hex) {
+    const rgb = parseHexColor(hex);
+    if (!rgb) return null;
+    const toLinear = (c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * toLinear(rgb.r) + 0.7152 * toLinear(rgb.g) + 0.0722 * toLinear(rgb.b);
+  }
+
+  function getContrastRatio(hex1, hex2) {
+    const l1 = relativeLuminance(hex1);
+    const l2 = relativeLuminance(hex2);
+    if (l1 === null || l2 === null) return null;
+    const lighter = Math.max(l1, l2);
+    const darker = Math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
   function buildDefaultState() {
     const holiday = HOLIDAY_PRESETS.seollal_2027;
     const biz = BUSINESS_PRESETS.store;
     return {
       businessType: biz.key,
+      designStyle: biz.designStyle || 'shipping',
       holidayPreset: holiday.key,
       brandName: '온기상점',
       contactInfo: '',
@@ -249,6 +305,7 @@
     const payload = {
       event_name: String(eventName || 'unknown'),
       business_type: state && state.businessType ? state.businessType : 'unknown',
+      design_style: state && state.designStyle ? state.designStyle : 'shipping',
       holiday_preset: state && state.holidayPreset ? state.holidayPreset : 'custom',
       has_cutoff: Boolean(state && state.showCutoff),
       has_contact: Boolean(state && typeof state.contactInfo === 'string' && state.contactInfo.trim()),
@@ -502,6 +559,7 @@
   function extractBrandProfile(state) {
     return {
       businessType: state.businessType,
+      designStyle: state.designStyle || 'shipping',
       brandName: state.brandName,
       contactInfo: state.contactInfo,
       accentColor: state.accentColor,
@@ -513,12 +571,16 @@
     STORAGE_KEY,
     METRICS_KEY,
     FORMATS,
+    DESIGN_STYLES,
     HOLIDAY_PRESETS,
     BUSINESS_PRESETS,
     parseYmd,
     formatKoreanDate,
     formatKoreanTime,
     formatDateRange,
+    parseHexColor,
+    relativeLuminance,
+    getContrastRatio,
     buildDefaultState,
     validateSchedule,
     buildAnonymousAnalyticsPayload,

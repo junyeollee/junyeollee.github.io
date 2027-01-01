@@ -77,6 +77,7 @@
       border-radius: var(--radius);
       padding: 20px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
     }
     .section-title {
       font-size: 15px;
@@ -140,6 +141,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .container { padding: 0 12px; }
+      .card { padding: 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
     .color-row {
       display: flex;
@@ -321,6 +327,11 @@
       font-size: 13px;
     }
     .alert-box.show { display: block; }
+    .alert-box.warn-amber {
+      border-color: #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+    }
     .alert-box strong { display: block; margin-bottom: 4px; }
     .alert-box ul {
       margin: 4px 0 0;
@@ -372,7 +383,12 @@
       <div class="preset-row" id="businessPresets"></div>
 
       <div class="divider"></div>
-      <div class="section-title"><span>2. 브랜드 설정 (다음 연휴 자동 재사용)</span></div>
+      <div class="section-title"><span>2. 디자인 테마 · 브랜드 설정 (자동 저장)</span></div>
+
+      <div class="field">
+        <label>디자인 스타일 (3종)</label>
+        <div class="preset-row" id="designPresets" style="margin-bottom:0;"></div>
+      </div>
 
       <div class="field">
         <label for="brandName">상호명 / 스토어명</label>
@@ -395,6 +411,9 @@
         <div class="field">
           <label for="bgTone">배경 톤</label>
           <select id="bgTone">
+            <option value="#F8F3E8">크림 베이지 (배송)</option>
+            <option value="#F4EFE5">웜 미색 (카페)</option>
+            <option value="#182C39">딥 네이비 (편집숍)</option>
             <option value="#F8FAFC">쿨 화이트</option>
             <option value="#FFFBEB">웜 크림</option>
             <option value="#F0FDFA">민트 라이트</option>
@@ -403,6 +422,8 @@
           </select>
         </div>
       </div>
+
+      <div class="alert-box warn-amber" id="contrastWarning" role="alert" aria-live="polite"></div>
 
       <div class="divider"></div>
       <div class="section-title"><span>3. 휴무 · 배송 일정</span></div>
@@ -469,6 +490,7 @@
         <canvas id="previewCanvas"></canvas>
       </div>
 
+      <div class="alert-box" id="layoutWarning" role="alert" aria-live="polite"></div>
       <div class="alert-box" id="downloadWarning" role="alert" aria-live="polite"></div>
 
       <div class="download-bar">
@@ -516,12 +538,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./notice-engine.js"></script>
+  <script src="./design.js"></script>
   <script>
     (function () {
       const E = window.HolidayNoticeEngine;
+      const D = window.HolidayEditorial;
       const state = E.buildDefaultState();
       let activeFormat = 'detail';
       let pendingDownloadAction = null;
+      let lastLayoutError = null;
 
       const $ = (id) => document.getElementById(id);
 
@@ -575,6 +600,9 @@
           if (saved.businessType && E.BUSINESS_PRESETS[saved.businessType]) {
             state.businessType = saved.businessType;
           }
+          if (saved.designStyle && E.DESIGN_STYLES[saved.designStyle]) {
+            state.designStyle = saved.designStyle;
+          }
           if (typeof saved.brandName === 'string' && saved.brandName.trim()) {
             state.brandName = saved.brandName;
           }
@@ -598,203 +626,52 @@
         } catch (_) {}
       }
 
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
+      function renderNoticeCanvas(canvas, curState, formatKey) {
+        return D.draw(canvas, curState, formatKey, curState.designStyle || 'shipping');
       }
 
-      function renderNoticeCanvas(canvas, curState, formatKey) {
-        const fmt = E.FORMATS[formatKey] || E.FORMATS.detail;
-        const biz = E.BUSINESS_PRESETS[curState.businessType] || E.BUSINESS_PRESETS.store;
-        const W = fmt.width;
-        const H = fmt.height;
-        canvas.width = W;
-        canvas.height = H;
-
-        const ctx = canvas.getContext('2d');
-        const fontFamily = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-        const isStory = formatKey === 'insta_story';
-        const padX = Math.round(W * (isStory ? 0.088 : 0.085));
-        const padTop = isStory ? 260 : Math.round(H * 0.075);
-        const padBottom = isStory ? 340 : Math.round(H * 0.075);
-        const contentW = W - padX * 2;
-        const scale = W / 1000;
-
-        // 1. Background
-        ctx.fillStyle = curState.bgTone || '#F8FAFC';
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle outer border frame (kept inside 9:16 UI safe zone for stories)
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.09)';
-        ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
-        const frameX = padX * 0.45;
-        const frameY = isStory ? padTop - Math.round(32 * scale) : padTop * 0.45;
-        const frameW = W - padX * 0.9;
-        const frameH = isStory
-          ? H - padTop - padBottom + Math.round(64 * scale)
-          : H - padTop * 0.9;
-        drawRoundedRect(ctx, frameX, frameY, frameW, frameH, Math.round(28 * scale));
-        ctx.stroke();
-
-        // Top accent bar
-        ctx.fillStyle = curState.accentColor || '#1E3A8A';
-        drawRoundedRect(ctx, padX, padTop, Math.round(84 * scale), Math.round(10 * scale), Math.round(5 * scale));
-        ctx.fill();
-
-        let cursorY = padTop + Math.round((isStory ? 44 : 48) * scale);
-
-        // 2. Badge pill
-        const badgeText = (curState.badgeText || '연휴 휴무 안내').trim();
-        const badgeFontSize = Math.round(28 * scale);
-        ctx.font = `700 ${badgeFontSize}px ${fontFamily}`;
-        const badgeTextW = ctx.measureText(badgeText).width;
-        const badgePadX = Math.round(26 * scale);
-        const badgeH = Math.round(54 * scale);
-        const badgeW = Math.min(contentW, badgeTextW + badgePadX * 2);
-
-        ctx.fillStyle = curState.accentColor || '#1E3A8A';
-        drawRoundedRect(ctx, padX, cursorY, badgeW, badgeH, Math.round(27 * scale));
-        ctx.fill();
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textBaseline = 'middle';
-        ctx.textAlign = 'left';
-        ctx.fillText(badgeText, padX + badgePadX, cursorY + badgeH / 2 + 1, contentW - badgePadX * 2);
-        cursorY += badgeH + Math.round((isStory ? 38 : 42) * scale);
-
-        // 3. Headline (auto-wrap Korean keep-all)
-        const headline = (curState.headline || '행복한 연휴 보내세요').trim();
-        const headFontSize = Math.round((isStory ? 64 : 60) * scale);
-        ctx.font = `800 ${headFontSize}px ${fontFamily}`;
-        ctx.fillStyle = '#0F172A';
-        ctx.textBaseline = 'top';
-        const headLines = E.wrapKoreanLines(headline, contentW, (s) => ctx.measureText(s).width, 2);
-        const headLineH = Math.round(headFontSize * 1.24);
-        for (const line of headLines) {
-          ctx.fillText(line, padX, cursorY);
-          cursorY += headLineH;
+      function renderContrastWarning() {
+        const result = D.evaluateContrast(state, state.designStyle);
+        const box = $('contrastWarning');
+        if (result.ok) {
+          box.classList.remove('show');
+          box.innerHTML = '';
+          return result;
         }
-        cursorY += Math.round(14 * scale);
-
-        // Brand sub-line
-        const brand = (curState.brandName || '온기상점').trim();
-        const brandFontSize = Math.round(30 * scale);
-        ctx.font = `600 ${brandFontSize}px ${fontFamily}`;
-        ctx.fillStyle = '#475569';
-        ctx.fillText(brand, padX, cursorY, contentW);
-        cursorY += Math.round(brandFontSize * (isStory ? 1.65 : 1.8));
-
-        // 4. Schedule Card
-        const rows = [];
-        if (curState.showCutoff) {
-          const cutoffDateStr = E.formatKoreanDate(curState.orderCutoffDate, false);
-          const cutoffTimeStr = E.formatKoreanTime(curState.orderCutoffTime);
-          rows.push({
-            label: biz.cutoffLabel,
-            value: `${cutoffDateStr} ${cutoffTimeStr}까지`.trim(),
-            highlight: false,
-          });
-        }
-        rows.push({
-          label: biz.closedLabel,
-          value: E.formatDateRange(curState.closedStart, curState.closedEnd),
-          highlight: true,
+        const itemsHtml = result.warnings
+          .map((w) => `<li>${w.label}: 명암비 ${w.ratio.toFixed(2)}:1 (권장 4.5:1 이상)</li>`)
+          .join('');
+        box.innerHTML =
+          `<strong>글자 가독성(대비) 주의</strong><ul>${itemsHtml}</ul>` +
+          `<div class="alert-actions">` +
+          `<button type="button" class="btn btn-secondary btn-sm" id="restoreContrastBtn">현재 테마 권장 색상 복원</button>` +
+          `</div>`;
+        box.classList.add('show');
+        $('restoreContrastBtn').addEventListener('click', () => {
+          const styleDef = E.DESIGN_STYLES[state.designStyle] || E.DESIGN_STYLES.shipping;
+          state.accentColor = styleDef.accentColor;
+          state.bgTone = styleDef.bgTone;
+          saveBrandProfile();
+          syncFormFromState();
+          renderAll();
+          showToast('권장 대비 색상으로 복원했습니다.');
         });
-        rows.push({
-          label: biz.resumeLabel,
-          value: E.formatKoreanDate(curState.resumeDate, false) || '추후 공지',
-          highlight: false,
-        });
+        return result;
+      }
 
-        const rowH = Math.round((isStory ? 132 : 112) * scale);
-        const cardPad = Math.round(34 * scale);
-        const cardH = cardPad * 2 + rows.length * rowH;
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
-        ctx.shadowBlur = Math.round(24 * scale);
-        ctx.shadowOffsetY = Math.round(8 * scale);
-        drawRoundedRect(ctx, padX, cursorY, contentW, cardH, Math.round(24 * scale));
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
-        ctx.lineWidth = Math.max(1.5, 2 * scale);
-        drawRoundedRect(ctx, padX, cursorY, contentW, cardH, Math.round(24 * scale));
-        ctx.stroke();
-
-        const innerX = padX + cardPad;
-        const innerW = contentW - cardPad * 2;
-        let rowY = cursorY + cardPad;
-
-        rows.forEach((row, idx) => {
-          if (idx > 0) {
-            ctx.fillStyle = '#E2E8F0';
-            ctx.fillRect(innerX, rowY, innerW, Math.max(1, Math.round(1.5 * scale)));
-          }
-          const labelSize = Math.round(24 * scale);
-          const valueSize = Math.round((row.highlight ? 36 : 31) * scale);
-
-          ctx.font = `700 ${labelSize}px ${fontFamily}`;
-          ctx.fillStyle = row.highlight ? (curState.accentColor || '#1E3A8A') : '#64748B';
-          ctx.textBaseline = 'top';
-          ctx.fillText(row.label, innerX, rowY + Math.round(18 * scale));
-
-          ctx.font = `${row.highlight ? '800' : '700'} ${valueSize}px ${fontFamily}`;
-          ctx.fillStyle = '#0F172A';
-          const valLines = E.wrapKoreanLines(row.value, innerW, (s) => ctx.measureText(s).width, 2);
-          const valLineH = Math.round(valueSize * 1.2);
-          valLines.forEach((vl, li) => {
-            ctx.fillText(vl, innerX, rowY + Math.round(52 * scale) + li * valLineH);
-          });
-
-          rowY += rowH;
-        });
-
-        cursorY += cardH + Math.round(36 * scale);
-
-        // 5. Additional Note
-        const footerH = Math.round(84 * scale);
-        const noteMaxY = H - padBottom - footerH;
-        const note = (curState.noteText || '').trim();
-        if (note && cursorY < noteMaxY) {
-          const noteFontSize = Math.round(26 * scale);
-          const noteLineH = Math.round(noteFontSize * 1.5);
-          ctx.font = `500 ${noteFontSize}px ${fontFamily}`;
-          ctx.fillStyle = '#334155';
-          const maxLines = Math.max(1, Math.floor((noteMaxY - cursorY) / noteLineH));
-          const noteLines = E.wrapKoreanLines(note, contentW, (s) => ctx.measureText(s).width, Math.min(4, maxLines));
-          for (const nl of noteLines) {
-            ctx.fillText(nl, padX, cursorY);
-            cursorY += noteLineH;
-          }
+      function renderLayoutWarning(err) {
+        const box = $('layoutWarning');
+        if (!err) {
+          lastLayoutError = null;
+          box.classList.remove('show');
+          box.innerHTML = '';
+          return;
         }
-
-        // 6. Footer (Brand & Contact — inside bottom safe zone)
-        const footerY = H - padBottom - Math.round(52 * scale);
-        ctx.fillStyle = '#CBD5E1';
-        ctx.fillRect(padX, footerY - Math.round(20 * scale), contentW, Math.max(1, Math.round(1.5 * scale)));
-
-        const contact = (curState.contactInfo || '').trim();
-        ctx.font = `700 ${Math.round(24 * scale)}px ${fontFamily}`;
-        ctx.fillStyle = curState.accentColor || '#1E3A8A';
-        ctx.textBaseline = 'top';
-        ctx.fillText(brand, padX, footerY);
-
-        if (contact) {
-          ctx.font = `500 ${Math.round(22 * scale)}px ${fontFamily}`;
-          ctx.fillStyle = '#475569';
-          ctx.textAlign = 'right';
-          ctx.fillText(contact, W - padX, footerY + Math.round(2 * scale), contentW * 0.65);
-          ctx.textAlign = 'left';
-        }
+        lastLayoutError = err;
+        box.innerHTML =
+          `<strong>문구 길이 또는 줄바꿈 초과</strong>` +
+          `<div>입력한 문구가 공지 영역을 넘쳐 잘릴 수 있습니다. 줄바꿈 횟수나 글자 수를 줄인 뒤 다시 다운로드해 주세요.</div>`;
+        box.classList.add('show');
       }
 
       function syncFormFromState() {
@@ -819,6 +696,9 @@
         });
         document.querySelectorAll('#businessPresets .chip').forEach((el) => {
           el.classList.toggle('active', el.dataset.key === state.businessType);
+        });
+        document.querySelectorAll('#designPresets .chip').forEach((el) => {
+          el.classList.toggle('active', el.dataset.key === state.designStyle);
         });
       }
 
@@ -865,7 +745,14 @@
       }
 
       function renderAll() {
-        renderNoticeCanvas($('previewCanvas'), state, activeFormat);
+        try {
+          window.__lastRenderInfo = renderNoticeCanvas($('previewCanvas'), state, activeFormat);
+          renderLayoutWarning(null);
+        } catch (err) {
+          window.__lastRenderInfo = { ok: false, error: String(err) };
+          renderLayoutWarning(err);
+        }
+        renderContrastWarning();
         const texts = E.generateNoticeTexts(state);
         $('storeNotice').textContent = texts.storeNotice;
         $('instaCaption').textContent = texts.instaCaption;
@@ -877,6 +764,10 @@
       }
 
       function runGuardedDownload(actionFn) {
+        if (lastLayoutError) {
+          showToast('문구가 영역을 넘쳐 저장할 수 없습니다. 글자 수나 줄바꿈을 줄여 주세요.');
+          return;
+        }
         const warnings = E.validateSchedule(state);
         if (warnings.length > 0) {
           pendingDownloadAction = actionFn;
@@ -906,7 +797,13 @@
       function downloadFormat(formatKey, overrideWarning) {
         const fmt = E.FORMATS[formatKey];
         const offscreen = document.createElement('canvas');
-        renderNoticeCanvas(offscreen, state, formatKey);
+        try {
+          renderNoticeCanvas(offscreen, state, formatKey);
+        } catch (err) {
+          renderLayoutWarning(err);
+          showToast('문구가 영역을 넘쳐 저장이 중단되었습니다. 문구나 줄바꿈을 줄여 주세요.');
+          return;
+        }
 
         if (fmt.ext === 'pdf') {
           const jpegDataUrl = offscreen.toDataURL('image/jpeg', 0.94);
@@ -963,6 +860,9 @@
           btn.textContent = bp.label;
           btn.addEventListener('click', () => {
             state.businessType = bp.key;
+            if (bp.designStyle && E.DESIGN_STYLES[bp.designStyle]) {
+              state.designStyle = bp.designStyle;
+            }
             state.accentColor = bp.accentColor;
             state.bgTone = bp.bgTone;
             state.noteText = bp.defaultNote;
@@ -971,6 +871,26 @@
             renderAll();
           });
           bWrap.appendChild(btn);
+        });
+
+        // Design style presets (3 editorial themes)
+        const dWrap = $('designPresets');
+        Object.values(E.DESIGN_STYLES).forEach((ds) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.dataset.key = ds.key;
+          btn.textContent = ds.label;
+          btn.title = ds.description;
+          btn.addEventListener('click', () => {
+            state.designStyle = ds.key;
+            state.accentColor = ds.accentColor;
+            state.bgTone = ds.bgTone;
+            saveBrandProfile();
+            syncFormFromState();
+            renderAll();
+          });
+          dWrap.appendChild(btn);
         });
 
         // Format tabs
