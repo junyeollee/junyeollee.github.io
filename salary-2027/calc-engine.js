@@ -1,9 +1,13 @@
 /* 2027 연봉 실수령액 및 4대보험 변동 계산기 엔진
- * 기준 데이터:
+ * 기준 데이터 (2027.1.2 확인):
  * - 국민연금: 2026년 4.75% -> 2027년 5.00% (확정), 기준소득월액 41만~659만원(2027.6까지 적용, 7월 상·하한 미확정)
  * - 건강보험: 2026년 3.595% -> 2027년 3.595% (동결 확정)
+ *   · 2026년 보수월액보험료 상한 9,183,480원 / 하한 20,160원 -> 근로자 상한 4,591,740원 / 하한 10,080원
+ *   · 2027년 보수월액보험료 상한 9,431,580원 / 하한 20,160원 -> 근로자 상한 4,715,790원 / 하한 10,080원 (보건복지부고시 제2026-280호, 2027.1.1 시행)
  * - 장기요양보험: 건강보험료 × (2026년 0.9448/7.19 ≈ 13.140% -> 2027년 0.9994/7.19 ≈ 13.900% 확정)
- * - 고용보험: 현행 0.9% 기본(확정), 2027 인상안(1.0%, 9/22 입법예고·공포 미확인) 별도 시나리오 토글
+ * - 고용보험: 2026년 0.9% 유지 -> 2027년 1.0% 확정 적용
+ *   (고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령 제12조,
+ *    2026.12.31 대통령령 제37053호 공포, 2027.1.1 시행, 실업급여 전체 2.0%·근로자 1.0%)
  * - 산재보험: 일반 근로자 본인 공제 0원
  * - 근로소득세: 소득세법 시행령 [별표 2] <개정 2026.2.27.> 근로소득 간이세액표 (2027 신규 표 미고시 -> 현재 공개 표 기준 예상)
  * - 지방소득세: 근로소득세의 10% (10원 미만 절사, 연말정산과 별개)
@@ -18,11 +22,10 @@ const RATES = {
     pensionMinBase: 410000,
     pensionMaxBase: 6590000,
     healthRate: 0.03595,
-    healthMinBase: 279266,
-    healthMaxBase: 127725730,
+    healthMinFee: 10080, // 2026년 직장 보수월액 총 하한 20,160원 -> 근로자 10,080원
+    healthMaxFee: 4591740, // 2026년 직장 보수월액 총 상한 9,183,480원 -> 근로자 4,591,740원
     ltcRatioToHealth: 0.9448 / 7.19,
-    employmentRate: 0.009,
-    employmentProposedRate: 0.009,
+    employmentRate: 0.009, // 2026년 근로자 0.9% 유지
   },
   2027: {
     year: 2027,
@@ -30,11 +33,10 @@ const RATES = {
     pensionMinBase: 410000,
     pensionMaxBase: 6590000, // 2027.6까지 적용 확정, 2027.7 이후 미확정
     healthRate: 0.03595,
-    healthMinBase: 279266,
-    healthMaxBase: 127725730,
+    healthMinFee: 10080, // 2027년 직장 보수월액 총 하한 20,160원 -> 근로자 10,080원 (보건복지부고시 제2026-280호)
+    healthMaxFee: 4715790, // 2027년 직장 보수월액 총 상한 9,431,580원 -> 근로자 4,715,790원 (보건복지부고시 제2026-280호)
     ltcRatioToHealth: 0.9994 / 7.19,
-    employmentRate: 0.009, // 현행 시행령 기본값
-    employmentProposedRate: 0.01, // 2027 입법예고 인상안(공포 미확인) 시나리오
+    employmentRate: 0.01, // 2026.12.31 대통령령 제37053호, 2027.1.1 시행 제12조 실업급여 2.0%(근로자 1.0%) 확정
   },
 };
 
@@ -134,7 +136,6 @@ function getChildTaxCredit(children8to20) {
  * @param {number} [input.familyCount=1] 공제대상가족 수(본인 포함)
  * @param {number} [input.children8to20=0] 8~20세 자녀 수
  * @param {number} [input.withholdingPct=100] 원천징수 선택비율 (80, 100, 120)
- * @param {boolean} [input.useProposedEmploymentRate=false] 2027 고용보험 인상안(1.0%) 시나리오 적용 여부
  */
 function calculateMonthlySalary(input) {
   const year = Number(input.year) === 2026 ? 2026 : 2027;
@@ -162,8 +163,6 @@ function calculateMonthlySalary(input) {
     ? Number(input.withholdingPct)
     : 100;
 
-  const useProposedEmploymentRate = year === 2027 && Boolean(input.useProposedEmploymentRate);
-
   // 1. 국민연금 (기준소득월액 하한 41만 ~ 상한 659만, 천원 미만 절사 후 요율 적용, 10원 미만 절사)
   let pensionBase = 0;
   let pension = 0;
@@ -183,19 +182,28 @@ function calculateMonthlySalary(input) {
     pension = floor10(pensionBase * cfg.pensionRate);
   }
 
-  // 2. 건강보험 (근로자 3.595% 동결, 10원 미만 절사)
-  let healthBase = 0;
+  // 2. 건강보험 (근로자 3.595% 동결, 10원 미만 절사 후 고시 보험료액 기준 정확 클램프, 과세 0원 예외 유지)
   let health = 0;
+  let healthCapApplied = false;
+  let healthFloorApplied = false;
   if (taxableMonthly > 0) {
-    healthBase = clamp(taxableMonthly, cfg.healthMinBase, cfg.healthMaxBase);
-    health = floor10(healthBase * cfg.healthRate);
+    const rawHealth = floor10(taxableMonthly * cfg.healthRate);
+    if (rawHealth > cfg.healthMaxFee) {
+      health = cfg.healthMaxFee;
+      healthCapApplied = true;
+    } else if (rawHealth < cfg.healthMinFee) {
+      health = cfg.healthMinFee;
+      healthFloorApplied = true;
+    } else {
+      health = rawHealth;
+    }
   }
 
   // 3. 장기요양보험 (건강보험료 × 0.9994/7.19 [2027], 10원 미만 절사)
   const longTermCare = floor10(health * cfg.ltcRatioToHealth);
 
-  // 4. 고용보험 (현행 0.9% 기본, 2027 인상안 시나리오 1.0%, 10원 미만 절사)
-  const empRate = useProposedEmploymentRate ? cfg.employmentProposedRate : cfg.employmentRate;
+  // 4. 고용보험 (2026년 0.9% 유지, 2027년 1.0% 확정 적용, 10원 미만 절사)
+  const empRate = cfg.employmentRate;
   const employment = floor10(taxableMonthly * empRate);
 
   // 5. 산재보험 (일반 근로자 본인 공제 0원)
@@ -223,7 +231,6 @@ function calculateMonthlySalary(input) {
     familyCount,
     children8to20,
     withholdingPct: validPct,
-    useProposedEmploymentRate,
     rates: {
       pensionRate: cfg.pensionRate,
       healthRate: cfg.healthRate,
@@ -233,6 +240,8 @@ function calculateMonthlySalary(input) {
     flags: {
       pensionCapApplied,
       pensionFloorApplied,
+      healthCapApplied,
+      healthFloorApplied,
     },
     deductions: {
       pension,
@@ -255,9 +264,8 @@ function calculateMonthlySalary(input) {
 
 /**
  * 핵심 비교: 2026년 대비 2027년 실제 실수령액 변화 분석
- * - 동일 연봉 유지 시 4대보험 인상으로 줄어드는 실수령액
+ * - 동일 연봉 유지 시 4대보험 인상으로 줄어드는 실수령액 (국민연금·장기요양·고용보험 1.0% 확정 반영)
  * - 연봉 인상(또는 동일) 시 명목 인상분 vs 실제 월 실수령 증가분
- * - 2026년 실수령액을 지키기 위한 최소 손익분기 월급/연봉 인상액
  */
 function compare2026vs2027(input) {
   const base2026 = calculateMonthlySalary({
@@ -269,7 +277,6 @@ function compare2026vs2027(input) {
     familyCount: input.familyCount,
     children8to20: input.children8to20,
     withholdingPct: input.withholdingPct,
-    useProposedEmploymentRate: false,
   });
 
   const sameSalary2027 = calculateMonthlySalary({
@@ -281,7 +288,6 @@ function compare2026vs2027(input) {
     familyCount: input.familyCount,
     children8to20: input.children8to20,
     withholdingPct: input.withholdingPct,
-    useProposedEmploymentRate: input.useProposedEmploymentRate,
   });
 
   const has2027Raise =
@@ -298,7 +304,6 @@ function compare2026vs2027(input) {
         familyCount: input.familyCount,
         children8to20: input.children8to20,
         withholdingPct: input.withholdingPct,
-        useProposedEmploymentRate: input.useProposedEmploymentRate,
       })
     : sameSalary2027;
 
@@ -312,30 +317,6 @@ function compare2026vs2027(input) {
   const retentionRatePct =
     nominalMonthlyDiff > 0 ? (realMonthlyNetDiff / nominalMonthlyDiff) * 100 : null;
 
-  // 2027년 고용보험 인상안(1.0%) 추가 시나리오 차이
-  const proposed2027 = calculateMonthlySalary({
-    year: 2027,
-    annualSalary: has2027Raise ? input.annual2027 : input.annual2026,
-    monthlyGross: has2027Raise ? input.monthlyGross2027 : input.monthlyGross2026,
-    includeSeverance: input.includeSeverance,
-    nonTaxableMonthly: input.nonTaxableMonthly,
-    familyCount: input.familyCount,
-    children8to20: input.children8to20,
-    withholdingPct: input.withholdingPct,
-    useProposedEmploymentRate: true,
-  });
-  const currentEmp2027 = calculateMonthlySalary({
-    year: 2027,
-    annualSalary: has2027Raise ? input.annual2027 : input.annual2026,
-    monthlyGross: has2027Raise ? input.monthlyGross2027 : input.monthlyGross2026,
-    includeSeverance: input.includeSeverance,
-    nonTaxableMonthly: input.nonTaxableMonthly,
-    familyCount: input.familyCount,
-    children8to20: input.children8to20,
-    withholdingPct: input.withholdingPct,
-    useProposedEmploymentRate: false,
-  });
-
   return {
     base2026,
     sameSalary2027,
@@ -348,10 +329,9 @@ function compare2026vs2027(input) {
       sameSalaryAnnualNetDiff: sameSalaryMonthlyNetDiff * 12,
       sameSalaryInsuranceDiff,
       pensionDiffSameSalary: sameSalary2027.deductions.pension - base2026.deductions.pension,
+      healthDiffSameSalary: sameSalary2027.deductions.health - base2026.deductions.health,
       ltcDiffSameSalary: sameSalary2027.deductions.longTermCare - base2026.deductions.longTermCare,
       employmentDiffSameSalary: sameSalary2027.deductions.employment - base2026.deductions.employment,
-      employmentProposedExtraMonthly:
-        proposed2027.deductions.employment - currentEmp2027.deductions.employment,
       retentionRatePct,
     },
   };
